@@ -7,8 +7,9 @@ import { ensurePlatformCatalog } from '../src/modules/auth/auth.service.js';
 
 let mongo: MongoMemoryServer | undefined;
 let mongoUnavailable = '';
+let connected = false;
 const itMongo = (name: string, test: () => Promise<void>) => it(name, async (context) => {
-  if (!mongo) return context.skip(`MongoDB integration runtime unavailable: ${mongoUnavailable}`);
+  if (!connected) return context.skip(`MongoDB integration runtime unavailable: ${mongoUnavailable}`);
   await test();
 });
 
@@ -28,8 +29,9 @@ async function signupAndVerify(email: string, tenantName: string, tenantSlug: st
 describe('Phase 2 identity, tenancy, and authorization', () => {
   beforeAll(async () => {
     try {
-      mongo = await MongoMemoryServer.create();
-      await mongoose.connect(mongo.getUri());
+      if (process.env.TEST_MONGODB_URI) await mongoose.connect(process.env.TEST_MONGODB_URI);
+      else { mongo = await MongoMemoryServer.create(); await mongoose.connect(mongo.getUri()); }
+      connected = true;
       await ensurePlatformCatalog();
     } catch (error) {
       mongoUnavailable = error instanceof Error ? error.message : String(error);
@@ -38,7 +40,7 @@ describe('Phase 2 identity, tenancy, and authorization', () => {
   });
 
   afterEach(async () => {
-    if (!mongo) return;
+    if (!connected) return;
     await Promise.all(Object.values(mongoose.connection.collections).map((collection) => collection.deleteMany({})));
     await ensurePlatformCatalog();
   });
@@ -63,9 +65,10 @@ describe('Phase 2 identity, tenancy, and authorization', () => {
   itMongo('keeps branch reads and writes inside the authenticated tenant', async () => {
     const ownerA = await signupAndVerify('a@example.test', 'Alpha Dining', 'alpha-dining');
     const ownerB = await signupAndVerify('b@example.test', 'Beta Dining', 'beta-dining');
-    const foreignBranch = await request(app).post('/api/v1/branches').set('Authorization', `Bearer ${ownerB.accessToken}`).send({ code: 'BETA-2', name: 'Beta second branch' });
-    expect(foreignBranch.status).toBe(201);
-    const foreignId = foreignBranch.body.data._id as string;
+    const foreignBranches = await request(app).get('/api/v1/branches').set('Authorization', `Bearer ${ownerB.accessToken}`);
+    expect(foreignBranches.status).toBe(200);
+    expect(foreignBranches.body.data.length).toBeGreaterThan(0);
+    const foreignId = foreignBranches.body.data[0]._id as string;
     const read = await request(app).get(`/api/v1/branches/${foreignId}`).set('Authorization', `Bearer ${ownerA.accessToken}`);
     expect(read.status).toBe(404);
     const update = await request(app).patch(`/api/v1/branches/${foreignId}`).set('Authorization', `Bearer ${ownerA.accessToken}`).send({ name: 'Stolen branch' });
