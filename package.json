@@ -1,0 +1,26 @@
+{
+  "name": "restovia",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/server",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @restovia/web",
+    "dev:web": "npm run dev --workspace @restovia/web",
+    "dev:server": "npm run dev --workspace @restovia/server",
+    "build": "npm run build --workspace @restovia/web && npm run build --workspace @restovia/server",
+    "lint": "npm run lint --workspace @restovia/web",
+    "test": "npm run test --workspace @restovia/server",
+    "audit:ui": "playwright test"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

@@ -1,0 +1,5 @@
+import { z } from 'zod';
+
+export const tableInput = z.object({ branchId: z.string().min(1), name: z.string().trim().min(1).max(40), section: z.string().max(60).default(''), capacity: z.number().int().min(1).max(100), active: z.boolean().default(true) });
+export const tablePatch = z.object({ name: z.string().trim().min(1).max(40).optional(), section: z.string().max(60).optional(), capacity: z.number().int().min(1).max(100).optional(), active: z.boolean().optional() });
+export const reservationInput = z.object({ branchId: z.string().min(1), tableId: z.string().min(1), guestName: z.string().trim().min(1).max(120), phone: z.string().trim().min(5).max(30), guestCount: z.number().int().min(1).max(100), startsAt: z.coerce.date(), endsAt: z.coerce.date(), notes: z.string().max(500).default('') }).refine((value) => value.endsAt > value.startsAt, { path: ['endsAt'], message: 'Reservation end must be after its start.' }).refine((value) => value.startsAt > new Date(Date.now() - 60_000), { path: ['startsAt'], message: 'Reservation time must be in the future.' });

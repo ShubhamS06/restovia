@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import express from 'express';
+import { authenticate, requirePermission } from '../../middleware/authenticate.js';
+import { requireCurrentSubscription } from '../../middleware/subscription-access.js';
+import * as controller from './controller.js';
+
+const router = Router();
+router.use(authenticate);
+router.use(requireCurrentSubscription);
+router.get('/categories', requirePermission('catalog.read'), controller.categories);
+router.post('/categories', requirePermission('catalog.manage'), controller.createCategory);
+router.patch('/categories/:categoryId', requirePermission('catalog.manage'), controller.updateCategory);
+router.delete('/categories/:categoryId', requirePermission('catalog.manage'), controller.deleteCategory);
+router.get('/products', requirePermission('catalog.read'), controller.products);
+router.post('/products', requirePermission('catalog.manage'), controller.createProduct);
+router.patch('/products/:productId', requirePermission('catalog.manage'), controller.updateProduct);
+router.post('/products/:productId/image', requirePermission('catalog.manage'), express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '4mb' }), controller.uploadProductImage);
+router.delete('/products/:productId/image', requirePermission('catalog.manage'), controller.removeProductImage);
+router.delete('/products/:productId', requirePermission('catalog.manage'), controller.deleteProduct);
+router.get('/menus', requirePermission('catalog.read'), controller.menus);
+router.post('/menus', requirePermission('catalog.manage'), controller.createMenu);
+router.patch('/menus/:menuId', requirePermission('catalog.manage'), controller.updateMenu);
+router.delete('/menus/:menuId', requirePermission('catalog.manage'), controller.deleteMenu);
+export default router;

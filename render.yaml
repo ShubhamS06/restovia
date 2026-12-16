@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: restrovia-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    buildCommand: npm ci && npm run build --workspace @restovia/server
+    startCommand: npm run start --workspace @restovia/server
+    healthCheckPath: /ready
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: IMAGE_STORAGE_PROVIDER
+        value: imagekit
+      - key: PAYMENT_ADAPTER
+        value: disabled
+      - key: WHATSAPP_ADAPTER
+        value: disabled
+      - key: PRINTER_ADAPTER
+        value: disabled
+      - key: WEB_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        value: no-reply@example.com
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: PLATFORM_ADMIN_TOKEN
+        generateValue: true

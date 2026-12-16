@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import { authenticate, requirePermission } from '../../middleware/authenticate.js';
+import * as controller from './controller.js';
+const router = Router();
+router.get('/integrations/adapters', authenticate, requirePermission('integration.manage'), controller.adapters);
+router.post('/printers/invoices/:invoiceId/print', authenticate, requirePermission('order.read'), controller.printInvoice);
+router.post('/payments/session', authenticate, requirePermission('order.manage'), controller.createPayment);
+router.post('/payments/development/:attemptId/confirm', authenticate, requirePermission('order.manage'), controller.confirmDevelopmentPayment);
+router.post('/payments/razorpay/confirm', authenticate, requirePermission('order.manage'), controller.confirmRazorpay);
+router.post('/payments/razorpay/webhook', controller.razorpayWebhook);
+router.post('/integrations/whatsapp/messages', authenticate, requirePermission('integration.manage'), controller.sendWhatsApp);
+router.get('/integrations/whatsapp/webhook', controller.verifyWhatsApp);
+router.post('/integrations/whatsapp/webhook', controller.whatsappWebhook);
+export default router;

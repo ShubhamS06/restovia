@@ -1,0 +1,13 @@
+import { z } from 'zod';
+const id = z.string().regex(/^[a-f\d]{24}$/i);
+export const ingredientInput = z.object({ branchId: id, name: z.string().trim().min(2).max(100), sku: z.string().trim().min(1).max(40), unit: z.enum(['g', 'kg', 'ml', 'l', 'each']), initialQuantity: z.number().min(0).default(0), reorderLevel: z.number().min(0).default(0), unitCostPaise: z.number().int().min(0).default(0) }).strict();
+export const stockMovementInput = z.object({ branchId: id, ingredientId: id, kind: z.enum(['purchase', 'adjustment', 'waste', 'return']), quantity: z.number().positive(), unitCostPaise: z.number().int().min(0).default(0), note: z.string().max(300).default('') }).strict();
+export const stockConfigurationInput = z.object({ branchId: id, initialQuantity: z.number().min(0).default(0), reorderLevel: z.number().min(0).default(0), unitCostPaise: z.number().int().min(0).default(0) }).strict();
+export const recipeInput = z.object({ productId: id, ingredients: z.array(z.object({ ingredientId: id, quantity: z.number().positive() })).min(1).max(50) }).strict();
+export const customerInput = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().min(5).max(30), email: z.email().or(z.literal('')).default('') }).strict();
+export const loyaltyInput = z.object({ points: z.number().int().positive().max(100000), note: z.string().max(200).default('') }).strict();
+export const staffInput = z.object({ branchId: id, name: z.string().trim().min(2).max(120), phone: z.string().max(30).default(''), email: z.email().or(z.literal('')).default(''), jobTitle: z.string().trim().min(2).max(80), hourlyRatePaise: z.number().int().min(0).default(0) }).strict();
+export const shiftInput = z.object({ branchId: id, staffId: id, startsAt: z.iso.datetime(), endsAt: z.iso.datetime(), notes: z.string().max(300).default('') }).strict().refine((x) => new Date(x.endsAt) > new Date(x.startsAt), { message: 'Shift end must be after its start.', path: ['endsAt'] });
+export const shiftStatusInput = z.object({ status: z.enum(['completed', 'cancelled']) }).strict();
+export const clockInput = z.object({ branchId: id, staffId: id, shiftId: id.optional(), note: z.string().max(300).default('') }).strict();
+export const expenseInput = z.object({ branchId: id, category: z.string().trim().min(2).max(80), amountPaise: z.number().int().positive(), spentAt: z.iso.datetime(), vendor: z.string().max(120).default(''), description: z.string().max(300).default('') }).strict();

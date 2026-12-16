@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL}
+      IMAGE_STORAGE_PROVIDER: ${IMAGE_STORAGE_PROVIDER:-local}
+      IMAGE_UPLOAD_DIR: /app/uploads
+      MONGODB_URI: ${MONGODB_URI:?Set replica-set MongoDB URI}
+      REDIS_URL: ${REDIS_URL:-}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?Set a random 32+ character secret}
+      PLATFORM_ADMIN_TOKEN: ${PLATFORM_ADMIN_TOKEN:?Set a random platform admin token}
+      PAYMENT_ADAPTER: ${PAYMENT_ADAPTER:-razorpay}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      WHATSAPP_ADAPTER: ${WHATSAPP_ADAPTER:-cloud-api}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      PRINTER_ADAPTER: ${PRINTER_ADAPTER:-escpos-network}
+      PRINTER_HOST: ${PRINTER_HOST:-}
+    expose: ["4000"]
+    volumes:
+      - restovia-product-images:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_API_URL: /api/v1 }
+    restart: unless-stopped
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+volumes:
+  restovia-product-images:

@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronRight, LifeBuoy, Moon, Palette, Settings2, ShoppingBasket, Sun, Users, Utensils } from 'lucide-react';
+import { ThemeTokensPreview } from './themes/theme-preview';
+import { useTheme } from './themes/use-theme';
+import type { Palette as ThemePalette } from './themes/theme';
+import './index.css';
+
+function ThemeSettings() {
+  const { theme, updateTheme, updatePalette, resetTheme } = useTheme();
+  const paletteKey = theme.mode === 'dark' || (theme.mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  const palette = theme[paletteKey];
+  const paletteFields: { key: keyof ThemePalette; label: string }[] = [
+    { key: 'background', label: 'Background' }, { key: 'surface', label: 'Surface' }, { key: 'foreground', label: 'Text' },
+    { key: 'muted', label: 'Muted text' }, { key: 'border', label: 'Borders' }, { key: 'sidebarBackground', label: 'Sidebar' },
+    { key: 'sidebarForeground', label: 'Sidebar text' },
+  ];
+  return <>
+    <section className="theme-card">
+      <div className="theme-copy"><span className="theme-icon"><Palette size={19}/></span><div><b>Your workspace, your style</b><p>Preview your brand tokens and adjust appearance across the app.</p></div></div>
+      <div className="theme-controls"><div className="mode-control" aria-label="Theme mode"><button className={theme.mode==='light'?'on':''} aria-label="Light theme" onClick={()=>updateTheme('mode','light')}><Sun size={15}/></button><button className={theme.mode==='dark'?'on':''} aria-label="Dark theme" onClick={()=>updateTheme('mode','dark')}><Moon size={15}/></button><button className={theme.mode==='system'?'on':''} aria-label="System theme" onClick={()=>updateTheme('mode','system')}><Settings2 size={15}/></button></div>{['#bc563a','#425d50','#4b65aa','#8558a6'].map(color=><button key={color} className={`swatch ${theme.primary===color?'chosen':''}`} aria-label={`Set brand color ${color}`} style={{'--swatch':color} as React.CSSProperties} onClick={()=>updateTheme('primary',color)}/>)}</div>
+    </section>
+    <details className="theme-settings">
+      <summary><span>Theme settings</span><small>Brand, palette, typography, density and component style</small><ChevronDown size={15}/></summary>
+      <div className="theme-settings-body">
+        <div className="theme-field-group"><div className="settings-section-title">Brand colours</div><div className="theme-color-grid">
+          {[{key:'primary' as const,label:'Primary'},{key:'secondary' as const,label:'Secondary'},{key:'accent' as const,label:'Accent'},{key:'destructive' as const,label:'Destructive'}].map(({key,label})=><label className="color-field" key={key}><span>{label}</span><input type="color" value={theme[key]} onChange={(event)=>updateTheme(key,event.target.value)}/><code>{theme[key]}</code></label>)}
+        </div></div>
+        <div className="theme-field-group"><div className="settings-section-title">{paletteKey === 'dark' ? 'Dark' : 'Light'} palette</div><div className="theme-color-grid">
+          {paletteFields.map(({key,label})=><label className="color-field" key={key}><span>{label}</span><input type="color" value={palette[key]} onChange={(event)=>updatePalette(key,event.target.value)}/><code>{palette[key]}</code></label>)}
+        </div></div>
+        <div className="theme-options-grid">
+          <label className="select-field">Typography<select value={theme.typography} onChange={(event)=>updateTheme('typography',event.target.value as typeof theme.typography)}><option value="modern">Modern</option><option value="classic">Classic</option><option value="rounded">Rounded</option></select></label>
+          <label className="select-field">Density<select value={theme.density} onChange={(event)=>updateTheme('density',event.target.value as typeof theme.density)}><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+          <label className="select-field">Sidebar appearance<select value={theme.sidebarStyle} onChange={(event)=>updateTheme('sidebarStyle',event.target.value as typeof theme.sidebarStyle)}><option value="solid">Solid</option><option value="tinted">Tinted</option><option value="contrast">High contrast</option></select></label>
+          <label className="select-field">Button style<select value={theme.buttonStyle} onChange={(event)=>updateTheme('buttonStyle',event.target.value as typeof theme.buttonStyle)}><option value="solid">Solid</option><option value="soft">Soft</option><option value="outline">Outline</option></select></label>
+          <label className="range-field">Corner radius <span>{theme.radius}px</span><input type="range" min="4" max="24" value={theme.radius} onChange={(event)=>updateTheme('radius',Number(event.target.value))}/></label>
+        </div>
+        <ThemeTokensPreview />
+        <div className="theme-settings-footer"><small>Live preview · Changes are held in this session until tenant settings are connected.</small><button onClick={resetTheme}>Reset to default</button></div>
+      </div>
+    </details>
+  </>;
+}
+
+export default function OverviewPage() {
+  const [notice, setNotice] = useState('');
+  const flash = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(''), 2600); };
+  return <main className="overview-page"><div className="content"><div className="page-heading"><div><div className="eyebrow">MONDAY, 14 DECEMBER 2026 <span className="eyebrow-dot"/> YOUR BUSINESS AT A GLANCE</div><h1>Good morning, Alex <span>✳</span></h1><p>Here’s what’s happening across your restaurant today.</p></div><button className="date-button" onClick={() => flash('Date range selection will be connected to reporting.')}>Last 7 days <ChevronDown size={15}/></button></div>
+        <section className="metric-grid" aria-label="Business metrics">{[
+          { label: 'Gross sales', value: '₹ 1,84,250', change: '+12.8%', caption: 'vs. previous week', spark: 'M2 26 C17 18 23 23 34 15 S54 19 68 7 S83 14 97 3' },
+          { label: 'Orders served', value: '1,248', change: '+8.2%', caption: 'vs. previous week', spark: 'M2 22 C12 17 22 25 33 12 S52 20 62 11 S83 12 97 3' },
+          { label: 'Average order value', value: '₹ 1,476', change: '+4.6%', caption: 'vs. previous week', spark: 'M2 24 C16 20 24 12 38 17 S55 15 65 9 S83 14 97 4' },
+          { label: 'Active tables', value: '18 <small>/ 24</small>', change: '75%', caption: 'current occupancy', spark: 'M2 24 C15 23 20 18 31 18 S46 10 59 15 S78 9 97 3' },
+        ].map((item) => <article className="metric-card" key={item.label}><div className="metric-top"><span>{item.label}</span><button aria-label={`More about ${item.label}`} onClick={() => flash(`${item.label} details will appear in analytics.`)}>···</button></div><strong dangerouslySetInnerHTML={{ __html: item.value }}/><div className="metric-foot"><span className="change-pill">↗ {item.change}</span><span>{item.caption}</span></div><svg className="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><path d={item.spark}/></svg></article>)}</section>
+        <section className="middle-grid"><article className="panel sales-panel"><div className="panel-heading"><div><h2>Sales overview</h2><p>Keep an eye on your revenue performance.</p></div><button className="subtle-button" onClick={() => flash('Detailed sales reports are coming in the reporting milestone.')}>View report <ChevronRight size={14}/></button></div><div className="chart-total"><strong>₹ 8,42,680</strong><span className="change-pill">↗ 12.8%</span><small>vs. previous 7 days</small></div><div className="chart-wrap"><div className="chart-labels"><span>₹ 2.5L</span><span>₹ 2.0L</span><span>₹ 1.5L</span><span>₹ 1.0L</span><span>₹ 0.5L</span></div><div className="chart"><div className="grid-line g1"/><div className="grid-line g2"/><div className="grid-line g3"/><div className="grid-line g4"/><svg viewBox="0 0 680 170" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity=".18"/><stop offset="100%" stopColor="var(--primary)" stopOpacity="0"/></linearGradient></defs><path className="area-path" d="M0 134 C35 125 44 93 85 105 S135 137 170 96 S222 79 255 94 S297 109 340 72 S395 89 425 56 S476 80 510 54 S557 69 595 27 S644 43 680 15 L680 170 L0 170Z"/><path className="line-path" d="M0 134 C35 125 44 93 85 105 S135 137 170 96 S222 79 255 94 S297 109 340 72 S395 89 425 56 S476 80 510 54 S557 69 595 27 S644 43 680 15"/></svg><div className="chart-days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div></div></article><article className="panel orders-panel"><div className="panel-heading"><div><h2>Recent orders</h2><p>Your latest activity.</p></div><button className="more-button" onClick={() => flash('Full order history will be available in the orders milestone.')}>···</button></div><div className="order-list">{[{ initials:'RK',name:'Riya Kapoor',order:'#ORD-2841',time:'2 min ago',amount:'₹ 1,240',status:'Preparing',cls:'orange'},{initials:'AS',name:'Aarav Shah',order:'#ORD-2840',time:'8 min ago',amount:'₹ 860',status:'Ready',cls:'green'},{initials:'PD',name:'Priya Desai',order:'#ORD-2839',time:'14 min ago',amount:'₹ 2,150',status:'Served',cls:'gray'},{initials:'VM',name:'Vikram Mehta',order:'#ORD-2838',time:'21 min ago',amount:'₹ 540',status:'Preparing',cls:'orange'}].map((order)=><div className="order-row" key={order.order}><div className="customer-avatar">{order.initials}</div><div className="order-info"><b>{order.name}</b><small>{order.order} <span>·</span> {order.time}</small></div><div className="order-meta"><b>{order.amount}</b><span className={`status ${order.cls}`}>{order.status}</span></div></div>)}</div><button className="all-orders" onClick={() => flash('Full order history will be available in the orders milestone.')}>View all orders <ChevronRight size={14}/></button></article></section>
+        <section className="lower-grid"><article className="panel popular-panel"><div className="panel-heading"><div><h2>Popular items</h2><p>Your best sellers this week.</p></div><button className="subtle-button" onClick={() => flash('Menu analytics will be available in the menu milestone.')}>Full menu <ChevronRight size={14}/></button></div><div className="popular-list">{[{emoji:'🍛',name:'Paneer Butter Masala',category:'Main course',sold:'186 sold',percent:84,color:'salmon'},{emoji:'🥘',name:'Hyderabadi Biryani',category:'Rice & biryani',sold:'142 sold',percent:68,color:'gold'},{emoji:'🫓',name:'Garlic Butter Naan',category:'Breads',sold:'128 sold',percent:54,color:'blue'}].map((item,index)=><div className="popular-row" key={item.name}><span className="rank">0{index+1}</span><span className={`dish-emoji ${item.color}`}>{item.emoji}</span><div className="dish-info"><b>{item.name}</b><small>{item.category}</small></div><div className="pop-bar"><i style={{width:`${item.percent}%`}}/></div><span className="sold-count">{item.sold}</span></div>)}</div></article><article className="panel quick-panel"><div className="panel-heading"><div><h2>Quick actions</h2><p>Jump back into your workflow.</p></div></div><div className="quick-actions">{[{icon:ShoppingBasket,title:'Open POS',desc:'Start a new order',color:'terracotta'},{icon:Utensils,title:'Manage menu',desc:'Items & categories',color:'mint'},{icon:Users,title:'Invite team',desc:'Add a teammate',color:'lavender'}].map(({icon:Icon,title,desc,color})=><button key={title} onClick={() => flash(`${title} will be ready in an upcoming milestone.`)}><span className={`quick-icon ${color}`}><Icon size={17}/></span><span><b>{title}</b><small>{desc}</small></span><ChevronRight size={15}/></button>)}</div></article></section>
+        <ThemeSettings />
+        <footer className="footer"><span>© 2026 Restovia</span><span><button onClick={()=>flash('Help centre is coming soon.')}><LifeBuoy size={13}/> Help & support</button><button onClick={()=>flash('Settings are part of the next milestone.')}><Settings2 size={13}/> Settings</button></span></footer>
+      </div>
+      {notice && <div className="toast"><span>✳</span>{notice}</div>}
+    </main>;
+}

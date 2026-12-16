@@ -1,0 +1,16 @@
+import type { Request } from 'express';
+import { asyncHandler } from '../../middleware/async-handler.js';
+import { sendOk } from '../../common/response.js';
+import { pathParam } from '../../common/path-param.js';
+import * as service from './service.js';
+import { paymentSessionInput, razorpayConfirmInput, whatsappInput } from './validation.js';
+const id = (request: Request, key: string) => pathParam(request.params[key]!, key);
+export const adapters = asyncHandler(async (_request, response) => sendOk(response, service.adapterStatus()));
+export const printInvoice = asyncHandler(async (request, response) => sendOk(response, await service.printInvoice(request.auth!, id(request, 'invoiceId'))));
+export const createPayment = asyncHandler(async (request, response) => sendOk(response, await service.createPaymentSession(request.auth!, paymentSessionInput.parse(request.body).orderId), 'Payment session created.', 201));
+export const confirmDevelopmentPayment = asyncHandler(async (request, response) => sendOk(response, await service.confirmDevelopmentPayment(request.auth!, id(request, 'attemptId'))));
+export const confirmRazorpay = asyncHandler(async (request, response) => sendOk(response, await service.confirmRazorpayCheckout(request.auth!, razorpayConfirmInput.parse(request.body))));
+export const razorpayWebhook = asyncHandler(async (request, response) => sendOk(response, await service.processRazorpayWebhook(request.rawBody ?? Buffer.alloc(0), request.get('x-razorpay-signature') ?? '')));
+export const sendWhatsApp = asyncHandler(async (request, response) => sendOk(response, await service.sendWhatsAppTemplate(request.auth!, whatsappInput.parse(request.body)), 'WhatsApp template accepted.', 202));
+export const verifyWhatsApp = asyncHandler(async (request, response) => response.status(200).type('text/plain').send(await service.verifyWhatsAppChallenge(String(request.query['hub.mode'] ?? ''), String(request.query['hub.verify_token'] ?? ''), String(request.query['hub.challenge'] ?? ''))));
+export const whatsappWebhook = asyncHandler(async (request, response) => sendOk(response, service.verifyWhatsAppWebhook(request.rawBody ?? Buffer.alloc(0), request.get('x-hub-signature-256') ?? '')));
