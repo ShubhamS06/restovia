@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { createClient } from 'redis';
 import pino from 'pino';
 import { createServer } from 'node:http';
-import { env } from './config/env.js';
+import { env, mongoUri } from './config/env.js';
 import { app, setRedisReady } from './app.js';
 import { ensurePlatformCatalog } from './modules/auth/auth.service.js';
 import { attachRealtime } from './realtime/socket.js';
@@ -12,8 +12,8 @@ const logger = pino({ name: 'restovia-api' });
 let redisClient: ReturnType<typeof createClient> | undefined;
 
 async function start() {
-  if (env.MONGODB_URI) {
-    await mongoose.connect(env.MONGODB_URI);
+  if (mongoUri) {
+    await mongoose.connect(mongoUri);
     await ensurePlatformCatalog();
   }
   if (env.REDIS_URL) {

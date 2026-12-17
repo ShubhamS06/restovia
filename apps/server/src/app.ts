@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import { resolve } from 'node:path';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
-import { env } from './config/env.js';
+import { env, mongoUri } from './config/env.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import tenantRoutes from './modules/tenants/tenant.routes.js';
 import branchRoutes from './modules/branches/branch.routes.js';
@@ -37,7 +37,7 @@ app.use(cookieParser());
 app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'restovia-api' }));
 app.get('/api/v1/health', (_request, response) => response.json({ success: true, data: { status: 'ok' } }));
 app.get('/ready', (_request, response) => {
-  const mongoReady = !env.MONGODB_URI || mongoose.connection.readyState === 1;
+  const mongoReady = !mongoUri || mongoose.connection.readyState === 1;
   const redisReady = !env.REDIS_URL || redisIsReady;
   const isReady = mongoReady && redisReady;
   response.status(isReady ? 200 : 503).json({ status: isReady ? 'ready' : 'not-ready', dependencies: { mongo: mongoReady, redis: redisReady } });

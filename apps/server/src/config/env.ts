@@ -9,6 +9,8 @@ const envSchema = z.object({
   IMAGEKIT_PRIVATE_KEY: z.string().optional(),
   IMAGE_UPLOAD_DIR: z.string().default('uploads'),
   MONGODB_URI: z.string().optional(),
+  // Optional deployment alias. MONGODB_URI remains the canonical setting.
+  ATLAS_MONGODB_URI: z.string().optional(),
   REDIS_URL: z.string().optional(),
   ACCESS_TOKEN_SECRET: z.string().min(32).default('restovia-development-access-secret-change-me'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
@@ -38,7 +40,7 @@ const envSchema = z.object({
     context.addIssue({ code: 'custom', path: ['ACCESS_TOKEN_SECRET'], message: 'ACCESS_TOKEN_SECRET must be configured in production.' });
   }
   if (value.NODE_ENV === 'production' && !value.PLATFORM_ADMIN_TOKEN) context.addIssue({ code: 'custom', path: ['PLATFORM_ADMIN_TOKEN'], message: 'PLATFORM_ADMIN_TOKEN must be configured in production.' });
-  if (value.NODE_ENV === 'production' && (!value.MONGODB_URI || !value.WEB_ORIGIN.startsWith('https://') || !value.FRONTEND_URL.startsWith('https://'))) context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production requires MongoDB and HTTPS web/frontend origins.' });
+  if (value.NODE_ENV === 'production' && (!(value.MONGODB_URI || value.ATLAS_MONGODB_URI) || !value.WEB_ORIGIN.startsWith('https://') || !value.FRONTEND_URL.startsWith('https://'))) context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production requires MongoDB and HTTPS web/frontend origins.' });
   if (value.IMAGE_STORAGE_PROVIDER === 'imagekit' && !value.IMAGEKIT_PRIVATE_KEY) context.addIssue({ code: 'custom', path: ['IMAGEKIT_PRIVATE_KEY'], message: 'ImageKit storage requires IMAGEKIT_PRIVATE_KEY.' });
   if (value.NODE_ENV === 'production' && value.IMAGE_STORAGE_PROVIDER === 'local') context.addIssue({ code: 'custom', path: ['IMAGE_STORAGE_PROVIDER'], message: 'Production product uploads require durable image storage (ImageKit or URL mode). Local disk is ephemeral.' });
   const smtpValues = [value.SMTP_HOST, value.SMTP_USER, value.SMTP_PASSWORD].filter(Boolean).length;
@@ -50,3 +52,5 @@ const envSchema = z.object({
 });
 
 export const env = envSchema.parse(process.env);
+// Preserve MONGODB_URI precedence so local and existing Render configs behave as before.
+export const mongoUri = env.MONGODB_URI ?? env.ATLAS_MONGODB_URI;

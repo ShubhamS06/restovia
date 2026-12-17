@@ -26,6 +26,8 @@ services:
         sync: false
       - key: MONGODB_URI
         sync: false
+      - key: ATLAS_MONGODB_URI
+        sync: false
       - key: IMAGEKIT_PRIVATE_KEY
         sync: false
       - key: SMTP_HOST
