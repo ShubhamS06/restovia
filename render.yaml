@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     rootDir: .
-    buildCommand: npm ci && npm run build --workspace @restovia/server
+    buildCommand: npm ci --include=dev && npm run build --workspace @restovia/server
     startCommand: npm run start --workspace @restovia/server
     healthCheckPath: /ready
     autoDeploy: true
