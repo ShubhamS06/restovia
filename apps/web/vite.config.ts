@@ -7,5 +7,5 @@ import { fileURLToPath, URL } from 'node:url'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { proxy: { '/api': { target: 'http://localhost:4000', changeOrigin: true }, '/socket.io': { target: 'http://localhost:4000', changeOrigin: true, ws: true } } },
+  server: { port: 5174, strictPort: true, proxy: { '/api': { target: 'http://localhost:4000', changeOrigin: true }, '/socket.io': { target: 'http://localhost:4000', changeOrigin: true, ws: true } } },
 })
