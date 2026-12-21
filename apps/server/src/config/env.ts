@@ -16,6 +16,10 @@ const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   EMAIL_TOKEN_TTL_HOURS: z.coerce.number().int().min(1).max(48).default(24),
+  // Temporary onboarding override; keep false once transactional email is configured.
+  SKIP_REGISTRATION_EMAIL_VERIFICATION: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
+  RESEND_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_USER: z.string().optional(),
@@ -43,8 +47,10 @@ const envSchema = z.object({
   if (value.NODE_ENV === 'production' && (!(value.MONGODB_URI || value.ATLAS_MONGODB_URI) || !value.WEB_ORIGIN.startsWith('https://') || !value.FRONTEND_URL.startsWith('https://'))) context.addIssue({ code: 'custom', path: ['MONGODB_URI'], message: 'Production requires MongoDB and HTTPS web/frontend origins.' });
   if (value.IMAGE_STORAGE_PROVIDER === 'imagekit' && !value.IMAGEKIT_PRIVATE_KEY) context.addIssue({ code: 'custom', path: ['IMAGEKIT_PRIVATE_KEY'], message: 'ImageKit storage requires IMAGEKIT_PRIVATE_KEY.' });
   if (value.NODE_ENV === 'production' && value.IMAGE_STORAGE_PROVIDER === 'local') context.addIssue({ code: 'custom', path: ['IMAGE_STORAGE_PROVIDER'], message: 'Production product uploads require durable image storage (ImageKit or URL mode). Local disk is ephemeral.' });
-  const smtpValues = [value.SMTP_HOST, value.SMTP_USER, value.SMTP_PASSWORD].filter(Boolean).length;
-  if (smtpValues !== 0 && smtpValues !== 3) context.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'Configure SMTP_HOST, SMTP_USER, and SMTP_PASSWORD together.' });
+  if (value.EMAIL_PROVIDER === 'smtp') {
+    const smtpValues = [value.SMTP_HOST, value.SMTP_USER, value.SMTP_PASSWORD].filter(Boolean).length;
+    if (smtpValues !== 0 && smtpValues !== 3) context.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'Configure SMTP_HOST, SMTP_USER, and SMTP_PASSWORD together.' });
+  }
   if (value.PAYMENT_ADAPTER === 'razorpay' && (!value.RAZORPAY_KEY_ID || !value.RAZORPAY_KEY_SECRET || !value.RAZORPAY_WEBHOOK_SECRET)) context.addIssue({ code: 'custom', path: ['RAZORPAY_KEY_ID'], message: 'The Razorpay adapter requires key id, key secret, and webhook secret.' });
   if (value.WHATSAPP_ADAPTER === 'cloud-api' && (!value.WHATSAPP_ACCESS_TOKEN || !value.WHATSAPP_PHONE_NUMBER_ID || !value.WHATSAPP_APP_SECRET || !value.WHATSAPP_VERIFY_TOKEN)) context.addIssue({ code: 'custom', path: ['WHATSAPP_ACCESS_TOKEN'], message: 'WhatsApp Cloud API requires access token, phone number id, app secret, and verify token.' });
   if (value.PRINTER_ADAPTER === 'escpos-network' && !value.PRINTER_HOST) context.addIssue({ code: 'custom', path: ['PRINTER_HOST'], message: 'The network printer adapter requires PRINTER_HOST.' });
