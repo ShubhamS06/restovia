@@ -22,7 +22,9 @@ Use two HTTPS hostnames under the same domain you control, for example `app.exam
 
 ### Required Render variables
 
-`render.yaml` declares the required variables and generates the two application secrets. The dashboard must supply: `WEB_ORIGIN`, `FRONTEND_URL`, `MONGODB_URI`, `IMAGEKIT_PRIVATE_KEY`, and (for account emails) `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`. Add `SMTP_PORT` when the email provider uses a non-default port. Do not paste secrets into GitHub, Vercel, build arguments, or the Vite environment.
+`render.yaml` selects the Resend HTTPS API by default so the Free web service can send verification, invitation, and password-reset emails without SMTP ports. Supply `RESEND_API_KEY` and `SMTP_FROM` in Render. Verify the sender domain with Resend before sending to customer addresses. To use SMTP on a paid Render service instead, set `EMAIL_PROVIDER=smtp` and supply `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM`; set `SMTP_PORT` to the provider's supported port (typically 465 or 587). Never paste email credentials into GitHub or Vite environment variables.
+
+For Resend, create an API key with sending access limited to the verified sender domain. The backend calls `https://api.resend.com/emails` over HTTPS with a ten-second timeout; the API key stays server-side. Resend's free transactional-email plan currently lists 3,000 emails per month with a 100-per-day limit; review its current [pricing and limits](https://resend.com/pricing) before production use.
 
 The app currently initializes Redis only when `REDIS_URL` is supplied; the audited request paths do not use it for a cache, queue, or distributed rate limiter. You can leave it unset for this first deployment and `/ready` will report MongoDB readiness. Before scaling API instances, move auth rate limiting and Socket.IO pub/sub/session coordination to shared infrastructure and test them across instances.
 
