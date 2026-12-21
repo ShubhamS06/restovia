@@ -16,6 +16,8 @@ const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
   EMAIL_TOKEN_TTL_HOURS: z.coerce.number().int().min(1).max(48).default(24),
+  // Temporary onboarding override; keep false once transactional email is configured.
+  SKIP_REGISTRATION_EMAIL_VERIFICATION: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
   RESEND_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),

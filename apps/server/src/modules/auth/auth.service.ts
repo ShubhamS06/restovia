@@ -55,18 +55,25 @@ export async function register(input: RegisterInput) {
     await RoleModel.create({ tenantId, key: 'manager', name: 'Manager', description: 'Operational access across assigned branches.', permissions: ['tenant.read', 'branch.read', 'branch.update', 'role.read', 'subscription.read', 'user.read', 'catalog.read', 'table.read', 'table.reserve', 'table.seat', 'order.read', 'order.create', 'order.manage', 'integration.manage', 'kitchen.read', 'kitchen.manage', 'inventory.read', 'inventory.manage', 'customer.read', 'customer.manage', 'staff.read', 'staff.manage', 'attendance.manage', 'expense.read', 'expense.manage', 'report.read'], allBranches: false, isSystem: true });
     const branch = await BranchModel.create({ tenantId, code: 'MAIN', name: 'Main branch' });
     user.memberships.push({ tenantId, roleId: ownerRole.id, branchIds: [branch.id], status: 'active' });
-    const rawVerificationToken = newOpaqueToken();
-    user.verificationTokenHash = hashToken(rawVerificationToken);
-    user.verificationExpiresAt = new Date(Date.now() + env.EMAIL_TOKEN_TTL_HOURS * 60 * 60 * 1000);
+    let rawVerificationToken: string | undefined;
+    if (env.SKIP_REGISTRATION_EMAIL_VERIFICATION) {
+      // Temporary onboarding bypass requested while the transactional email provider is being configured.
+      user.emailVerifiedAt = new Date();
+      user.verificationTokenHash = undefined;
+      user.verificationExpiresAt = undefined;
+    } else {
+      rawVerificationToken = newOpaqueToken();
+      user.verificationTokenHash = hashToken(rawVerificationToken);
+      user.verificationExpiresAt = new Date(Date.now() + env.EMAIL_TOKEN_TTL_HOURS * 60 * 60 * 1000);
+    }
     await user.save();
     const plan = await PlanModel.findOne({ key: 'solo-lite', active: true });
     if (!plan) throw new AppError(500, 'PLAN_CATALOG_MISSING', 'The subscription plan catalog is unavailable.');
     const now = new Date();
     const trialEndsAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
     await SubscriptionModel.create({ tenantId, planId: plan.id, planKey: plan.key, status: 'trialing', trialEndsAt, currentPeriodStartsAt: now, currentPeriodEndsAt: trialEndsAt, history: [{ planKey: plan.key, status: 'trialing', source: 'trial' }] });
-    const verificationUrl = `${env.FRONTEND_URL}/verify-email?token=${encodeURIComponent(rawVerificationToken)}`;
-    const developmentUrl = await deliverSecurityLink(input.email, 'Verify your Restovia account', verificationUrl);
-    return { user: safeUser(user), tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug }, verificationRequired: true, ...(developmentUrl ? { developmentVerificationUrl: developmentUrl } : {}) };
+    const developmentUrl = rawVerificationToken ? await deliverSecurityLink(input.email, 'Verify your Restovia account', `${env.FRONTEND_URL}/verify-email?token=${encodeURIComponent(rawVerificationToken)}`) : undefined;
+    return { user: safeUser(user), tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug }, verificationRequired: !env.SKIP_REGISTRATION_EMAIL_VERIFICATION, ...(developmentUrl ? { developmentVerificationUrl: developmentUrl } : {}) };
   } catch (error) {
     if (tenantId) await Promise.all([TenantModel.deleteOne({ _id: tenantId }), RoleModel.deleteMany({ tenantId }), BranchModel.deleteMany({ tenantId }), SubscriptionModel.deleteOne({ tenantId })]);
     await UserModel.deleteOne({ _id: user.id });
