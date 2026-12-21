@@ -4,6 +4,7 @@ import { Activity, Archive, Building2, ChefHat, CreditCard, FileBarChart2, GitBr
 import { useAuth } from '@/features/auth/auth-context';
 import { ApiError } from '@/services/api';
 import { OfflineSyncStatus } from '@/features/pos/offline-sync-status';
+import { BrandMark } from '@/components/brand-mark';
 
 const navigation = [
   { to: '/app', label: 'Overview', permission: null, icon: Activity },
@@ -35,7 +36,7 @@ export function WorkspaceLayout() {
   const changeWorkspace = async (tenantId: string) => { setError(''); try { await switchWorkspace(tenantId); } catch (reason) { setError(reason instanceof ApiError ? reason.message : 'Could not switch workspace.'); } };
   return <div className="workspace-shell">
     <aside className="workspace-sidebar">
-      <NavLink className="workspace-brand" to="/app"><span><Utensils size={17}/></span><b>restovia</b><small>BETA</small></NavLink>
+      <NavLink className="workspace-brand" to="/app"><span className="workspace-brand-mark"><BrandMark size={30}/></span><b>restro<span>via</span></b><small>BETA</small></NavLink>
       <div className="workspace-sidebar-caption">WORKSPACE</div>
       <nav className="workspace-side-links" aria-label="Workspace pages">{links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} title={label}><Icon size={17}/><span>{label}</span></NavLink>)}</nav>
       <div className="workspace-sidebar-bottom"><div className="workspace-sidebar-user"><span>{user.name.slice(0, 1).toUpperCase()}</span><div><b>{user.name}</b><small>{user.email}</small></div></div><button className="workspace-logout" onClick={() => void logout()}><LogOut size={15}/> Sign out</button></div>

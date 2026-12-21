@@ -1,10 +1,20 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Store } from 'lucide-react';
 import { apiGet, apiPost, ApiError } from '@/services/api';
 import { useAuth } from './auth-context';
+import { BrandMark } from '@/components/brand-mark';
 
-function AuthFrame({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return <main className="auth-page"><div className="auth-brand"><span>R</span> restovia</div><section className="auth-card"><div className="auth-card-heading"><span className="auth-kicker">RESTAURANT OPERATIONS</span><h1>{title}</h1><p>{description}</p></div>{children}</section><p className="auth-footnote">Secure workspace access for your restaurant team.</p></main>;
+function AuthFrame({ title, description, greeting, variant, children }: { title: string; description: string; greeting?: string; variant?: 'register'; children: ReactNode }) {
+  return <main className="auth-page"><section className={`auth-shell${variant ? ` auth-${variant}-shell` : ''}`}>
+    <aside className="auth-story" aria-label="Restrovia restaurant operations platform">
+      <Link className="auth-brand" to="/login"><BrandMark size={40}/><span>restro<span>via</span></span></Link>
+      <div className="auth-story-copy"><span className="auth-story-kicker">A calmer way to run service</span><h2>Good service<br/><em>starts behind</em><br/>the scenes.</h2><p>One clear view of your menu, team, tables and daily numbers — built for the pace of a real restaurant.</p></div>
+      <div className="auth-visual" aria-hidden="true"><div className="auth-orbit auth-orbit-one"/><div className="auth-orbit auth-orbit-two"/><div className="auth-plate"><span className="auth-plate-ring"/><span className="auth-food food-one"/><span className="auth-food food-two"/><span className="auth-food food-three"/><span className="auth-herb">✦</span></div><div className="auth-ticket auth-ticket-top"><span>TABLE 08</span><b>Service is flowing</b><i><i/></i></div><div className="auth-ticket auth-ticket-bottom"><span>TONIGHT'S PACE</span><b>Orders, in sync <span>↗</span></b></div><span className="auth-spark auth-spark-a">✳</span><span className="auth-spark auth-spark-b">✦</span></div>
+      <div className="auth-story-foot"><span className="auth-live-dot"/>Built for the people who make every meal matter</div>
+    </aside>
+    <div className="auth-panel"><div className="auth-mobile-brand"><BrandMark size={34}/><b>restro<span>via</span></b></div><div className="auth-card"><div className="auth-card-heading"><span className="auth-kicker">YOUR RESTAURANT, IN RHYTHM</span>{greeting && <span className="auth-greeting">{greeting}</span>}<h1>{title}</h1><p>{description}</p></div>{children}</div><p className="auth-footnote">Protected workspace access <span>·</span> Made for hospitality</p></div>
+  </section></main>;
 }
 function ErrorMessage({ message }: { message: string }) { return message ? <div className="form-error" role="alert">{message}</div> : null; }
 
@@ -13,6 +23,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [tenantSlug, setTenantSlug] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -23,12 +34,14 @@ export function LoginPage() {
     catch (reason) { setError(reason instanceof ApiError ? reason.message : 'Unable to sign in. Try again.'); }
     finally { setBusy(false); }
   };
-  return <AuthFrame title="Welcome back" description="Sign in to your restaurant workspace."><form className="auth-form" onSubmit={submit}>
-    <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(event)=>setEmail(event.target.value)} placeholder="you@restaurant.com"/></label>
-    <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event)=>setPassword(event.target.value)} placeholder="Your password"/></label>
-    <label>Workspace URL <span className="optional-label">Optional</span><input value={tenantSlug} onChange={(event)=>setTenantSlug(event.target.value)} placeholder="e.g. urban-table"/></label>
-    <ErrorMessage message={error}/><button className="auth-submit" disabled={busy}>{busy?'Signing in…':'Sign in'}</button>
-    <div className="auth-links"><Link to="/forgot-password">Forgot password?</Link><span>New to Restovia? <Link to="/register">Create workspace</Link></span></div>
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return <AuthFrame greeting={`Hello! ${greeting}`} title="Sign in to your account" description="Your restaurant workspace is ready when you are."><form className="auth-form login-form" onSubmit={submit}>
+    <label className="login-field"><span>Email address</span><div className="login-input-wrap"><Mail size={17} aria-hidden="true"/><input type="email" autoComplete="email" required value={email} onChange={(event)=>setEmail(event.target.value)} placeholder="you@restaurant.com"/></div></label>
+    <label className="login-field"><span className="login-label-row"><span>Password</span><Link to="/forgot-password">Forgot password?</Link></span><div className="login-input-wrap"><LockKeyhole size={17} aria-hidden="true"/><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(event)=>setPassword(event.target.value)} placeholder="Enter your password"/><button className="password-visibility" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={()=>setShowPassword((visible)=>!visible)}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></label>
+    <details className="login-workspace-details"><summary><Store size={15}/> Sign in to a specific workspace <span>Optional</span></summary><label className="login-field login-workspace-field"><span>Workspace URL</span><div className="login-input-wrap"><Store size={17} aria-hidden="true"/><input value={tenantSlug} onChange={(event)=>setTenantSlug(event.target.value)} placeholder="e.g. urban-table"/></div></label></details>
+    <ErrorMessage message={error}/><button className="auth-submit login-submit" disabled={busy}><span>{busy?'Signing in…':'Sign in to workspace'}</span>{!busy && <ArrowRight size={17}/>}</button>
+    <div className="login-create"><span>New to Restrovia?</span><Link to="/register">Create a workspace <ArrowRight size={14}/></Link></div>
   </form></AuthFrame>;
 }
 
@@ -41,7 +54,7 @@ export function RegisterPage() {
   const update = (key: keyof typeof form, value: string) => setForm((current)=>({...current,[key]:value}));
   const submit = async (event: FormEvent) => { event.preventDefault(); setBusy(true); setError(''); try { const result=await register({...form,tenantSlug:form.tenantSlug.trim()||undefined}); setVerificationUrl(result.developmentVerificationUrl??''); } catch(reason) { setError(reason instanceof ApiError?reason.message:'Could not create the workspace.'); } finally { setBusy(false); } };
   if (verificationUrl) return <AuthFrame title="Check your email" description="We created your workspace. Verify your address to sign in."><div className="auth-success"><p>We sent a verification link to <b>{form.email}</b>.</p><a href={verificationUrl}>Open development verification link</a><button className="auth-submit" onClick={()=>navigate('/login')}>Continue to sign in</button></div></AuthFrame>;
-  return <AuthFrame title="Create your workspace" description="Set up your restaurant and owner account."><form className="auth-form" onSubmit={submit}>
+  return <AuthFrame variant="register" title="Create your workspace" description="Set up your restaurant and owner account."><form className="auth-form register-form" onSubmit={submit}>
     <label>Your name<input autoComplete="name" required minLength={2} value={form.name} onChange={(event)=>update('name',event.target.value)}/></label>
     <label>Restaurant name<input required minLength={2} value={form.tenantName} onChange={(event)=>update('tenantName',event.target.value)} placeholder="Urban Table"/></label>
     <label>Workspace URL <span className="optional-label">Optional</span><input pattern="[a-z0-9]+(-[a-z0-9]+)*" value={form.tenantSlug} onChange={(event)=>update('tenantSlug',event.target.value.toLowerCase())} placeholder="urban-table"/></label>
