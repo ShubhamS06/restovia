@@ -1,0 +1,19 @@
+.pos-open-orders { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--primary) 3%, var(--surface)); }
+.pos-open-orders-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.pos-open-orders-heading h2 { display: flex; align-items: center; gap: 7px; margin: 3px 0 0; color: var(--ink); font-size: 14px; }
+.pos-open-orders-heading h2 b { min-width: 19px; padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary); font-size: 10px; text-align: center; }
+.pos-open-order-list { display: grid; gap: 6px; max-height: 235px; overflow: auto; }
+.pos-open-order-list article { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.pos-open-order-list article > div { min-width: 0; display: grid; gap: 3px; }
+.pos-open-order-list article > div b { overflow: hidden; color: var(--ink); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.pos-open-order-list article > div small { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.pos-open-order-list article > strong { color: var(--ink); font-size: 11px; white-space: nowrap; }
+.pos-open-order-list article > .secondary-action { min-height: 29px; padding: 0 8px; font-size: 10px; }
+.pos-open-order-note { display: block; margin-top: 7px; color: var(--muted); font-size: 9px; }
+.pos-ticket .management-panel-head h2 { font-size: 16px; }
+.pos-ticket .management-panel-head > .text-button { flex: 0 0 auto; }
+@media (max-width: 520px) {
+  .pos-open-order-list article { grid-template-columns: minmax(0, 1fr) auto; }
+  .pos-open-order-list article > strong { grid-column: 2; grid-row: 1; }
+  .pos-open-order-list article > .secondary-action { grid-column: 1 / -1; }
+}

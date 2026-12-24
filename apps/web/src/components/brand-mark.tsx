@@ -1,12 +1,11 @@
 import type { SVGProps } from 'react';
 
-/** Restrovia's plate-and-flame mark, used consistently in sign-in and workspace navigation. */
+/** Restrovia's plate-and-R monogram. Colors stay fixed across tenant themes. */
 export function BrandMark({ size = 32, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" {...props}>
-    <rect width="40" height="40" rx="12" fill="currentColor" />
-    <path d="M11 25.5h18M14 29h12" stroke="white" strokeWidth="1.7" strokeLinecap="round" opacity=".82" />
-    <path d="M13 22a7 7 0 0 1 14 0H13Z" fill="white" />
-    <path d="M17 17.5c-1.4-2 .6-3 .1-4.8M21 17c-1.1-2 .8-3.2.5-5M24.5 17.7c-.5-1.5 1-2.7 1.4-3.8" stroke="#F5B74E" strokeWidth="1.8" strokeLinecap="round" />
-    <circle cx="20" cy="21" r="1.6" fill="#E97A42" />
+    <rect width="40" height="40" rx="12" fill="#10251E" />
+    <circle cx="20" cy="20" r="10.1" stroke="#D7B98A" strokeWidth="1.45" />
+    <path d="M15.35 28.2V12.15h5.5c3.17 0 4.95 1.72 4.95 4.15 0 2.44-1.78 4.12-4.95 4.12h-5.5m5.13 0 6.1 7.78" stroke="#F7F4ED" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M24.65 11.2c.83-2.02 2.67-3.03 4.86-2.87-.32 2.35-1.94 3.78-4.59 4.08" fill="#36D399" />
   </svg>;
 }

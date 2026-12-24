@@ -22,6 +22,7 @@ import { KitchenPage } from './features/kitchen/kitchen-page';
 import { PublicOrderPage } from './features/qr/public-order-page';
 import { IntegrationsPage } from './features/integrations/integrations-page';
 import { PlatformAdminPage } from './features/admin/platform-admin-page';
+import { ProfilePage } from './features/auth/profile-page';
 import { ThemeProvider } from './themes/theme-provider';
 const LandingPage = lazy(() => import('./marketing/landing-page').then((module) => ({ default: module.LandingPage })));
 
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="team" element={<AccessPage/>}/>
         <Route path="organization" element={<TenantPage/>}/>
         <Route path="subscription" element={<SubscriptionPage/>}/>
+        <Route path="profile" element={<ProfilePage/>}/>
         <Route path="catalog" element={<CatalogPage/>}/>
         <Route path="tables" element={<TablesPage/>}/>
         <Route path="pos" element={<PosPage/>}/>

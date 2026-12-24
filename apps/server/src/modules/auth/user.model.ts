@@ -9,6 +9,9 @@ const membershipSchema = new Schema({
 
 const userSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
+  profileImageUrl: { type: String, default: '', maxlength: 1000 },
+  profileImageStorageProvider: { type: String, enum: ['local', 'imagekit', 'url'], default: 'url' },
+  profileImageStorageKey: { type: String, default: '' },
   email: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
   passwordHash: { type: String, required: true, select: false },
   status: { type: String, enum: ['active', 'disabled'], default: 'active', index: true },

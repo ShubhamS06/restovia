@@ -24,11 +24,11 @@ The app is a React 19 + TypeScript Vite frontend inside the MERN monorepo. React
 
 - `landing-page.tsx`: page composition, navigation, content, footer and scoped stylesheet.
 - `marketing-navbar.tsx`: sticky responsive navigation, product/solution menus, plan and resource anchors, login and trial actions.
-- `hero-section.tsx`: headline, calls to action, restaurant photography, POS screenshot, KOT and GST example callouts.
-- `marketing-content.tsx`: workflow, feature catalogue, product-screen links, restaurant types, operational report preview, subscription catalog, device/integration notes, trust statements, FAQ and final CTA.
+- `hero-section.tsx`: cinematic headline, calls to action, local restaurant photography, POS screenshot and KOT/GST callouts.
+- `marketing-content.tsx`: photo-led solutions, interactive POS/KDS/waiter/QR screens, bento features, five-step workflow, illustrative reporting preview, subscription catalog, integration notes, FAQ and final CTA.
 - `marketing-footer.tsx`: product, use-case, workspace and help links with copyright and return-to-top action.
 - `landing.css`: private `--mk-*` design tokens, section layouts, interaction states, responsive breakpoints and reduced-motion handling.
-- `assets/pos-dashboard.webp`: optimized Restrovia POS capture from an isolated QA restaurant fixture, with workspace account chrome masked.
+- `assets/`: optimized local WebP restaurant photography and captures of existing POS, kitchen, waiter and QR application screens. The hero image also lives at `public/marketing/hero-restaurant.webp` for preload and social metadata.
 
 ## Application details represented
 
@@ -50,7 +50,7 @@ The marketing module uses private `--mk-*` colors and its own typography declara
 
 ## Visual assets and metadata
 
-The hero restaurant photo is served by Unsplash at a size-limited image URL; the POS preview is bundled locally. Review the [Unsplash license](https://unsplash.com/license) before changing external photography. `index.html` contains title, description, Open Graph and Twitter metadata; no canonical host is assumed because a production domain has not been supplied.
+Restaurant photography and product previews are local WebP assets. `index.html` preloads the hero image and contains title, description, Open Graph and Twitter metadata; no canonical host is assumed because a production domain has not been supplied. The owner reporting panel is an explicitly illustrative layout because the available QA screenshots did not include an authenticated dashboard capture.
 
 ## Validation
 

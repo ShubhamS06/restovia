@@ -1,0 +1,39 @@
+.tables-workspace { display: flex; flex-direction: column; gap: 16px; }
+.tables-heading-actions { display: flex; align-items: flex-end; gap: 9px; }
+.tables-workspace .branch-filter-label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.tables-workspace .branch-filter-label .branch-filter { min-width: 190px; height: 39px; border-radius: 10px; }
+.tables-notice { display: flex; align-items: center; gap: 8px; }
+.tables-notice button { margin-left: auto; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.table-state-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.table-state-summary article { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.table-state-summary article span { color: var(--muted); font-size: 13px; }
+.table-state-summary article strong { color: var(--ink); font-size: 22px; }
+.tables-floor .management-panel-head { align-items: center; }
+.tables-count { padding: 6px 9px; border-radius: 999px; background: var(--canvas); color: var(--muted); font-size: 12px; }
+.tables-workspace .table-card { min-width: 0; padding: 15px; }
+.tables-workspace .table-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tables-workspace .table-number { color: var(--ink); font-size: 17px; font-weight: 750; }
+.tables-workspace .table-state { white-space: nowrap; }
+.table-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 15px; color: var(--muted); font-size: 12px; }
+.table-card-meta span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.table-status-label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.table-state-control { width: 100%; min-height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; }
+.table-state-control:disabled { opacity: .72; cursor: not-allowed; }
+.table-state-help { min-height: 30px; margin: 7px 0 10px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.table-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.table-card-actions .secondary-action { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 11px; }
+.table-card-actions .text-button { font-size: 11px; }
+.qr-modal { width: min(460px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.qr-modal > .text-button { align-self: flex-end; }
+.qr-modal > h2 { margin: 0; }
+.qr-modal > p { max-width: 100%; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; text-align: center; }
+.qr-modal > .secondary-action, .qr-modal > .primary-action { width: 100%; }
+@media (max-width: 680px) {
+  .tables-heading-actions { width: 100%; }
+  .tables-heading-actions .branch-filter-label { flex: 1; }
+  .tables-workspace .branch-filter-label .branch-filter { min-width: 0; width: 100%; }
+  .table-state-summary { gap: 7px; }
+  .table-state-summary article { align-items: flex-start; flex-direction: column; gap: 5px; padding: 10px; }
+  .table-state-summary article span { font-size: 10px; }
+  .table-state-summary article strong { font-size: 19px; }
+}

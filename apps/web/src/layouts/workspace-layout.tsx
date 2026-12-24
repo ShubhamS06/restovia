@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { ApiError } from '@/services/api';
 import { OfflineSyncStatus } from '@/features/pos/offline-sync-status';
 import { BrandMark } from '@/components/brand-mark';
+import { UserAvatar } from '@/components/user-avatar';
 
 const navigation = [
   { to: '/app', label: 'Overview', permission: null, icon: Activity },
@@ -39,10 +40,10 @@ export function WorkspaceLayout() {
       <NavLink className="workspace-brand" to="/app"><span className="workspace-brand-mark"><BrandMark size={30}/></span><b>restro<span>via</span></b><small>BETA</small></NavLink>
       <div className="workspace-sidebar-caption">WORKSPACE</div>
       <nav className="workspace-side-links" aria-label="Workspace pages">{links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end={to === '/'} title={label}><Icon size={17}/><span>{label}</span></NavLink>)}</nav>
-      <div className="workspace-sidebar-bottom"><div className="workspace-sidebar-user"><span>{user.name.slice(0, 1).toUpperCase()}</span><div><b>{user.name}</b><small>{user.email}</small></div></div><button className="workspace-logout" onClick={() => void logout()}><LogOut size={15}/> Sign out</button></div>
+      <div className="workspace-sidebar-bottom"><NavLink to="/profile" className="workspace-sidebar-user"><UserAvatar name={user.name} imageUrl={user.profileImageUrl} size="small"/><div><b>{user.name}</b><small>{user.email}</small></div></NavLink><button className="workspace-logout" onClick={() => void logout()}><LogOut size={15}/> Sign out</button></div>
     </aside>
     <div className="workspace-main">
-      <header className="workspace-bar"><div className="workspace-breadcrumb"><span>Workspace</span><b>{active?.label ?? 'Workspace'}</b></div><div className="workspace-bar-right"><label className="workspace-picker"><span>Restaurant</span><select aria-label="Current restaurant workspace" value={user.currentTenant.id} onChange={(event) => void changeWorkspace(event.target.value)}>{user.memberships.filter((membership) => membership.tenant).map((membership) => <option key={membership.tenantId} value={membership.tenantId}>{membership.tenant!.name}</option>)}</select></label><span className="workspace-user">{user.name}</span><button className="workspace-logout compact-logout" onClick={() => void logout()} aria-label="Sign out"><LogOut size={15}/></button></div></header>
+      <header className="workspace-bar"><div className="workspace-breadcrumb"><span>Workspace</span><b>{active?.label ?? 'Workspace'}</b></div><div className="workspace-bar-right"><label className="workspace-picker"><span>Restaurant</span><select aria-label="Current restaurant workspace" value={user.currentTenant.id} onChange={(event) => void changeWorkspace(event.target.value)}>{user.memberships.filter((membership) => membership.tenant).map((membership) => <option key={membership.tenantId} value={membership.tenantId}>{membership.tenant!.name}</option>)}</select></label><NavLink to="/profile" className="workspace-profile-link" aria-label="Open my profile"><UserAvatar name={user.name} imageUrl={user.profileImageUrl} size="small"/><span>{user.name}</span></NavLink><button className="workspace-logout compact-logout" onClick={() => void logout()} aria-label="Sign out"><LogOut size={15}/></button></div></header>
       {error && <div className="workspace-alert">{error}</div>}<OfflineSyncStatus/>
       <div className="workspace-outlet"><Outlet/></div>
     </div>

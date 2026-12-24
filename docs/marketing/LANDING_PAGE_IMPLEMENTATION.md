@@ -1,41 +1,39 @@
-# Restrovia Landing Page Implementation
+# Restrovia Premium Landing Page
 
 ## Delivered
 
-The public home page now presents the complete Restrovia product story using the section flow of the BillBytes reference and Restrovia's own visual system and copy.
+The public `/` page now has a premium hospitality-led visual system using Restrovia forest green, champagne, warm ivory and mint. Marketing tokens and styles remain scoped under `.marketing-page`; authenticated screens, tenant themes, APIs and business workflows were not changed.
 
-- Sticky responsive header with Product, Solutions, Features, Pricing and Resources navigation, plus login and free-trial actions.
-- Restaurant-focused hero with POS screenshot, food photography, kitchen-ticket callout and GST invoice callout.
-- Three-step order-to-kitchen-to-bill workflow.
-- Detailed capabilities for POS/GST billing, kitchen/KOT routing, QR orders, inventory/recipes, customers/loyalty, staff/roles/shifts, branches, reports/expenses, offline POS and provider integrations.
-- Product access links for the existing POS, kitchen and waiter screens.
-- Restaurant, café/bakery, cloud-kitchen and multi-branch use cases.
-- Operations preview, catalog-based plans and limits, supported device/integration notes, trust details, eight FAQs, final trial CTA and complete footer.
-- Search/social metadata describing the actual product capabilities.
-- Existing `/login`, `/register`, protected workspace and QR routes remain connected to the existing application flows.
+- Floating responsive navbar with existing product, solution, feature and pricing navigation, login and registration actions.
+- Cinematic hero with locally stored restaurant photography, the requested headline and supporting copy, CTAs and a real POS screen preview.
+- Six photo-led solution cards for restaurants, cafés, bakeries, cloud kitchens, quick-service restaurants and restaurant groups.
+- Interactive product screen selector for POS, kitchen, waiter and QR ordering using existing local application screenshots.
+- Asymmetric bento features, five-step restaurant workflow, and owner operations section.
+- Reporting preview is clearly labelled illustrative. The audit screenshot set did not contain a signed-in owner dashboard capture, so the page does not present a login screen or invented report data as an actual dashboard screenshot.
+- Monthly/yearly selector showing current plan prices and limits from the subscription catalog, followed by FAQ, CTA and footer.
+- Page-scoped reduced-motion behavior, mobile/tablet layouts and local WebP image assets.
+- Landing-page title, description and social metadata use Restrovia copy and the local hero image.
+- A consistent plate-and-R monogram is shared by marketing, sign-in, workspace navigation, QR ordering and the SVG favicon.
 
 ## Pricing source
 
-The page displays current INR prices and limits from `apps/server/src/modules/subscriptions/catalog.ts`: Solo Lite ₹499/month, Starter ₹899/month, Growth ₹1,499/month and Pro / Chain with custom price; annual catalog values are shown alongside. New workspaces begin with the 14-day Solo Lite trial. The plan buttons lead to signup and do not select a paid plan. Keep these cards aligned with the backend catalog if pricing changes.
+Prices and limits match `apps/server/src/modules/subscriptions/catalog.ts`: Solo Lite ₹499/month or ₹4,990/year, Starter ₹899/month or ₹8,990/year, Growth ₹1,499/month or ₹14,990/year, and Pro / Chain custom pricing. Each plan’s displayed branch, staff and table limits are from the same catalog. Plan buttons continue to use the existing `/register` flow and do not make a paid plan selection.
 
-Provider integrations and printing require compatible setup and credentials. Offline support is described only for the implemented local cash-order queue/sync path. Reporting preview values are illustrative and labeled as such.
+## Relevant files
 
-## Added files
-
+- `apps/web/src/marketing/hero-section.tsx`
 - `apps/web/src/marketing/marketing-content.tsx`
+- `apps/web/src/marketing/marketing-navbar.tsx`
 - `apps/web/src/marketing/marketing-footer.tsx`
+- `apps/web/src/marketing/landing.css`
+- `apps/web/src/components/brand-mark.tsx`
+- `apps/web/src/features/qr/public-order-page.tsx`
+- `apps/web/src/index.css` and `apps/web/public/favicon.svg`
+- `apps/web/src/marketing/assets/` and `apps/web/public/marketing/hero-restaurant.webp`
+- `apps/web/index.html`
+- `tests/ui-audit/landing-stage1.spec.ts`
+- `docs/marketing/screenshots/`
 
-## Updated files
+## Validation
 
-- `apps/web/src/marketing/landing-page.tsx`: includes complete product story and footer.
-- `apps/web/src/marketing/marketing-navbar.tsx`: section links for workflow, plans and FAQ.
-- `apps/web/src/marketing/hero-section.tsx`: demo CTA points to the product workflow preview.
-- `apps/web/src/marketing/landing.css`: section, pricing, FAQ, CTA and footer layouts with tablet/mobile behavior.
-- `apps/web/index.html`: expanded product metadata.
-- `tests/ui-audit/landing-stage1.spec.ts`: checks content, footer, plan anchor and updated feature navigation.
-- `docs/marketing/LANDING_PAGE_ARCHITECTURE.md`, `LANDING_PAGE_IMPLEMENTATION.md` and `LANDING_PAGE_TEST_REPORT.md`.
-
-## Screenshots
-
-- [Desktop landing page](screenshots/landing-desktop.png)
-- [Mobile landing page](screenshots/landing-mobile.png)
+See [LANDING_PAGE_TEST_REPORT.md](LANDING_PAGE_TEST_REPORT.md) for build and Playwright results, viewport coverage and before/after screenshots.
