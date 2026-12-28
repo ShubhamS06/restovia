@@ -6,7 +6,7 @@ The repository includes a Vercel config (`vercel.json`) for the Vite SPA and a R
 
 ### Domain and cookie requirement
 
-Use two HTTPS hostnames under the same domain you control, for example `app.example.com` on Vercel and `api.example.com` on Render. The refresh cookie is `HttpOnly`, `Secure`, and `SameSite=Strict`; placing the frontend and API on unrelated `vercel.app` and `onrender.com` sites prevents the browser from sending that cookie reliably. Set `WEB_ORIGIN` to the exact Vercel app origin (no path or trailing slash) and `FRONTEND_URL` to that same origin. Use the API origin plus `/api/v1` for the Vercel `VITE_API_URL` setting.
+Use two HTTPS hostnames under the same domain you control, for example `app.example.com` on Vercel and `api.example.com` on Render. The refresh cookie is `HttpOnly`, `Secure`, and `SameSite=None` in production so cross-origin Vercel-to-Render requests can include it. The cookie is session-scoped (it expires when the browser session ends); the server-side refresh session rolls forward for 14 days by default and can be configured to no less than one day. Some browsers block third-party cookies even with `SameSite=None`, so related custom domains or a same-origin API proxy provide the most reliable sign-in persistence. Set `WEB_ORIGIN` to the exact Vercel app origin (no path or trailing slash) and `FRONTEND_URL` to that same origin. Use the API origin plus `/api/v1` for the Vercel `VITE_API_URL` setting.
 
 ### Provisioning sequence
 

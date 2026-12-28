@@ -1,6 +1,7 @@
 export const apiBase = import.meta.env.VITE_API_URL ?? '/api/v1';
 export const apiOrigin = /^https?:\/\//i.test(apiBase) ? new URL(apiBase).origin : undefined;
 let accessToken: string | null = null;
+let refreshPromise: Promise<string> | null = null;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -18,6 +19,47 @@ export const setAccessToken = (token: string | null) => { accessToken = token; i
 export const setOfflineTenantScope = setOfflineTenant;
 export const getAccessToken = () => accessToken;
 
+export function getAccessTokenExpiresAt() {
+  if (!accessToken) return null;
+  try {
+    const encoded = accessToken.split('.')[1];
+    if (!encoded) return null;
+    const normalized = encoded.replaceAll('-', '+').replaceAll('_', '/');
+    const payload = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='))) as { exp?: unknown };
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+  } catch { return null; }
+}
+
+export const isAccessTokenNearExpiry = (withinMs = 120_000) => {
+  const expiresAt = getAccessTokenExpiresAt();
+  return expiresAt !== null && expiresAt - Date.now() <= withinMs;
+};
+
+/** Serialize refresh-token rotation so parallel 401 responses never reuse a rotated cookie. */
+export function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) return refreshPromise;
+  const rotate = async () => {
+    let response: Response;
+    try { response = await fetch(`${apiBase}/auth/refresh`, { method: 'POST', credentials: 'include' }); }
+    catch (error) { throw error; }
+    const envelope = await response.json().catch(() => ({})) as ApiEnvelope<{ accessToken?: string }>;
+    const token = envelope.data?.accessToken;
+    if (!response.ok || !token) {
+      if (response.status === 401 || response.status === 403) accessToken = null;
+      throw new ApiError(response.status, envelope.error?.code ?? 'SESSION_REFRESH_FAILED', envelope.error?.message ?? 'Your session could not be refreshed.');
+    }
+    accessToken = token;
+    setOfflineTenant(tenantIdFromAccessToken(token));
+    return token;
+  };
+  // Serialize rotation across tabs too: the refresh cookie is shared by the browser.
+  const rotation = typeof navigator !== 'undefined' && navigator.locks
+    ? navigator.locks.request('restovia-refresh-token', rotate)
+    : rotate();
+  refreshPromise = rotation.finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
 async function fetchEnvelope<T>(path: string, init: RequestInit, retry: boolean): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
@@ -28,20 +70,21 @@ async function fetchEnvelope<T>(path: string, init: RequestInit, retry: boolean)
     if (!init.method || init.method === 'GET') { const tenantId = tenantIdFromAccessToken(accessToken) ?? getOfflineTenant(); if (tenantId) { const cached = await readApiCache<T>(tenantId, path).catch(() => undefined); if (cached !== undefined) return cached; } }
     throw error;
   }
-  if (response.status === 401 && retry && !path.startsWith('/auth/')) {
+  if (response.status === 401 && retry && (!path.startsWith('/auth/') || path.startsWith('/auth/me'))) {
     try {
-      const refreshResponse = await fetch(`${apiBase}/auth/refresh`, { method: 'POST', credentials: 'include' });
-      const refreshEnvelope = await refreshResponse.json() as ApiEnvelope<{ accessToken: string }>;
-      if (refreshResponse.ok && refreshEnvelope.data?.accessToken) {
-        accessToken = refreshEnvelope.data.accessToken;
-        return fetchEnvelope<T>(path, init, false);
-      }
+      await refreshAccessToken();
+      return fetchEnvelope<T>(path, init, false);
     } catch {
-      accessToken = null;
+      // Keep transient network/rate-limit failures from clearing a still-valid access token.
     }
   }
   const envelope = await response.json().catch(() => ({})) as ApiEnvelope<T>;
-  if (!response.ok || envelope.success === false) throw new ApiError(response.status, envelope.error?.code ?? 'REQUEST_FAILED', envelope.error?.message ?? 'The request could not be completed.');
+  if (!response.ok || envelope.success === false) {
+    const fallback = [502, 503, 504].includes(response.status)
+      ? 'The API server is unavailable. Check that the backend is running, then try again.'
+      : 'The request could not be completed.';
+    throw new ApiError(response.status, envelope.error?.code ?? 'REQUEST_FAILED', envelope.error?.message ?? fallback);
+  }
   if ((!init.method || init.method === 'GET') && envelope.data !== undefined) { const tenantId = tenantIdFromAccessToken(accessToken) ?? getOfflineTenant(); if (tenantId) await writeApiCache(tenantId, path, envelope.data).catch(() => undefined); }
   return envelope.data;
 }

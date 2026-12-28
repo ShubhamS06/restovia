@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { apiGet, apiPost, clearOfflineAuthProfile, persistAuthProfile, readOfflineAuthProfile, setAccessToken, setOfflineTenantScope } from '@/services/api';
+import { apiGet, apiPatch, apiPost, clearOfflineAuthProfile, isAccessTokenNearExpiry, persistAuthProfile, readOfflineAuthProfile, refreshAccessToken, setAccessToken, setOfflineTenantScope, ApiError } from '@/services/api';
 
 export type WorkspaceSummary = { id: string; name: string; slug: string };
 export type AuthUser = {
   id: string;
   name: string;
   email: string;
+  profileImageUrl?: string;
   emailVerifiedAt: string | null;
   currentTenant: WorkspaceSummary;
   memberships: { tenantId: string; tenant: WorkspaceSummary | null; role?: string }[];
@@ -24,6 +25,7 @@ type AuthValue = {
   switchWorkspace: (tenantId: string) => Promise<void>;
   acceptInvitation: (input: { token: string; name: string; password: string }) => Promise<void>;
   reloadProfile: () => Promise<void>;
+  updateProfile: (name: string) => Promise<void>;
 };
 const AuthContext = createContext<AuthValue | null>(null);
 
@@ -32,21 +34,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const reloadProfile = async () => { const profile=await apiGet<AuthUser>('/auth/me');setUser(profile);await persistAuthProfile(profile);setOfflineTenantScope(profile.currentTenant.id); };
+  const updateProfile = async (name: string) => { await apiPatch('/auth/me', { name }); await reloadProfile(); };
 
   useEffect(() => {
     let active = true;
-    apiPost<{ accessToken: string }>('/auth/refresh').then(async (result) => {
-      setAccessToken(result.accessToken);
+    refreshAccessToken().then(async (token) => {
+      setAccessToken(token);
       const profile = await apiGet<AuthUser>('/auth/me');
       if (active) { setUser(profile);await persistAuthProfile(profile);setOfflineTenantScope(profile.currentTenant.id); }
     }).catch(async (error) => {
-      setAccessToken(null);
+      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) setAccessToken(null);
       const cached=await readOfflineAuthProfile<AuthUser>().catch(()=>undefined);
-      if (active&&cached&&(typeof navigator==='undefined'||!navigator.onLine||error instanceof TypeError)) { setUser(cached);setOfflineTenantScope(cached.currentTenant.id); }
-      else if (active) setUser(null);
+      const recoverable = error instanceof TypeError || (error instanceof ApiError && (error.status === 429 || error.status >= 500));
+      if (active&&cached&&(typeof navigator==='undefined'||!navigator.onLine||recoverable)) { setUser(cached);setOfflineTenantScope(cached.currentTenant.id); }
+      else if (active && error instanceof ApiError && (error.status === 401 || error.status === 403)) setUser(null);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const checkRefresh = () => {
+      if (!isAccessTokenNearExpiry(120_000)) return;
+      void refreshAccessToken().catch((error) => {
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          setAccessToken(null);
+          setUser(null);
+        }
+      });
+    };
+    const interval = window.setInterval(checkRefresh, 30_000);
+    document.addEventListener('visibilitychange', checkRefresh);
+    checkRefresh();
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', checkRefresh); };
+  }, [user]);
 
   const login = async (email: string, password: string, tenantSlug?: string) => {
     const result = await apiPost<{ accessToken: string }>('/auth/login', { email, password, ...(tenantSlug ? { tenantSlug } : {}) });
@@ -68,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await reloadProfile();
   };
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, switchWorkspace, acceptInvitation, reloadProfile }), [user, loading]);
+  const value = useMemo(() => ({ user, loading, login, register, logout, switchWorkspace, acceptInvitation, reloadProfile, updateProfile }), [user, loading]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -24,6 +24,9 @@ import platformAdminRoutes from './modules/settings/platform-admin.routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 
 export const app = express();
+// Render terminates the public connection at one trusted proxy. Keep rate-limit
+// keys tied to the actual client instead of sharing one bucket across all users.
+app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
 const imageRoot = resolve(process.cwd(), env.IMAGE_UPLOAD_DIR);
 let redisIsReady = false;
 export const setRedisReady = (ready: boolean) => { redisIsReady = ready; };
@@ -41,6 +44,13 @@ app.get('/ready', (_request, response) => {
   const redisReady = !env.REDIS_URL || redisIsReady;
   const isReady = mongoReady && redisReady;
   response.status(isReady ? 200 : 503).json({ status: isReady ? 'ready' : 'not-ready', dependencies: { mongo: mongoReady, redis: redisReady } });
+});
+
+app.use('/api/v1', (_request, response, next) => {
+  if (mongoUri && mongoose.connection.readyState !== 1) {
+    return response.status(503).json({ success: false, error: { code: 'DATABASE_UNAVAILABLE', message: 'The database is unavailable. Start MongoDB or restore the database connection, then try again.' } });
+  }
+  return next();
 });
 
 app.use('/api/v1/auth', authRoutes);

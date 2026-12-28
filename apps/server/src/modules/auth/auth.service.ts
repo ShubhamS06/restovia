@@ -16,7 +16,7 @@ import type { RequestMetadata } from './auth.types.js';
 import type { LoginInput, RegisterInput } from './auth.validation.js';
 
 const genericAuthError = () => new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
-const safeUser = (user: { id: string; name: string; email: string; emailVerifiedAt?: Date | null }) => ({ id: user.id, name: user.name, email: user.email, emailVerifiedAt: user.emailVerifiedAt ?? null });
+const safeUser = (user: { id: string; name: string; email: string; emailVerifiedAt?: Date | null; profileImageUrl?: string }) => ({ id: user.id, name: user.name, email: user.email, emailVerifiedAt: user.emailVerifiedAt ?? null, profileImageUrl: user.profileImageUrl ?? '' });
 
 export async function ensurePlatformCatalog() {
   const managerPhase5Permissions = ['inventory.read', 'inventory.manage', 'customer.read', 'customer.manage', 'staff.read', 'staff.manage', 'attendance.manage', 'expense.read', 'expense.manage', 'report.read', 'integration.manage'];

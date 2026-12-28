@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 
 const screenshotDir = 'docs/marketing/screenshots';
 
-test('Phase 9 Restrovia landing page content, navigation and responsive layout', async ({ page }) => {
+test('Restrovia public landing page content, navigation and responsive layout', async ({ page }) => {
   test.setTimeout(60000);
   await mkdir(screenshotDir, { recursive: true });
   const errors: string[] = [];
@@ -14,19 +14,32 @@ test('Phase 9 Restrovia landing page content, navigation and responsive layout',
   page.on('response', (response) => { const path = new URL(response.url()).pathname; if (response.status() >= 400 && path.startsWith('/api/') && !path.endsWith('/auth/refresh')) apiErrors.push(`${response.status()} ${response.url()}`); });
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: 'Your restaurant. Your rules. One platform.' })).toBeVisible();
-  await expect(page.getByText('Serve better. Manage smarter. Grow faster.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Everything your service team needs, in one workspace.' })).toBeAttached();
-  await expect(page.getByRole('heading', { name: 'Choose the workspace size that fits.' })).toBeAttached();
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+  await expect(page.getByRole('link', { name: 'Restrovia home' }).locator('svg')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Great restaurants deserve exceptional technology.' })).toBeVisible();
+  await expect(page.getByText('One powerful platform to manage every order, every table and every outlet.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Built around the way you serve.' })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'A plan for the next step.' })).toBeAttached();
   await expect(page.locator('.mk-footer')).toBeAttached();
   await expect(page.getByRole('link', { name: 'Start free trial' }).first()).toHaveAttribute('href', '/register');
-  await expect(page.locator('.marketing-app-screen img')).toBeVisible();
-  await expect.poll(async () => page.locator('.marketing-app-screen img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.marketing-device-frame img')).toBeVisible();
+  await expect.poll(async () => page.locator('.marketing-device-frame img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('tab', { name: /Kitchen display/ }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('Kitchen display');
+  await expect(page.getByRole('tabpanel').locator('img')).toHaveAttribute('alt', /kitchen display/i);
+  await page.getByRole('tab', { name: /POS & billing/ }).click();
+  await page.getByRole('button', { name: /Yearly/ }).click();
+  await expect(page.getByRole('button', { name: /Yearly/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /Monthly/ }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(150);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.screenshot({ path: `${screenshotDir}/landing-desktop.png`, fullPage: true });
+  await page.screenshot({ path: `${screenshotDir}/landing-logo-final-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole('heading', { name: 'Your restaurant. Your rules. One platform.' })).toBeVisible();
-  await page.screenshot({ path: `${screenshotDir}/landing-mobile.png`, fullPage: true });
+  await expect(page.getByRole('heading', { name: 'Great restaurants deserve exceptional technology.' })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: `${screenshotDir}/landing-logo-final-mobile.png`, fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.getByRole('button', { name: /Product/ }).click();
@@ -44,7 +57,9 @@ test('Phase 9 Restrovia landing page content, navigation and responsive layout',
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in to your account' })).toBeVisible();
+  await expect(page.locator('.auth-brand svg')).toBeVisible();
+  await page.screenshot({ path: `${screenshotDir}/brand-login-final.png`, fullPage: true });
   await page.goto('/app');
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/pos');
@@ -64,7 +79,9 @@ test('Phase 9 Restrovia landing page content, navigation and responsive layout',
   }
 
   await page.goto('/');
-  await expect.poll(async () => page.locator('.marketing-app-screen img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(async () => page.locator('.marketing-device-frame img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.locator('.marketing-page img').evaluateAll((images) => images.forEach((image) => { (image as HTMLImageElement).loading = 'eager'; }));
+  await expect.poll(async () => page.locator('.marketing-page img').evaluateAll((images) => images.filter((image) => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0).length)).toBe(0);
   expect(apiErrors).toEqual([]);
   expect(errors).toEqual([]);
 });

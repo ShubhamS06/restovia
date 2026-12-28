@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, ChefHat, ChevronDown, CircleHelp, CreditCard, Menu, Package, QrCode, Store, UtensilsCrossed, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandMark } from '@/components/brand-mark';
 
 type MenuName = 'product' | 'solutions' | 'pricing' | 'resources' | null;
 
@@ -33,7 +34,7 @@ export function MarketingNavbar() {
   return <header className="marketing-nav-wrap">
     <div className="marketing-navbar">
       <a className="marketing-brand" href="#top" aria-label="Restrovia home" onClick={close}>
-        <span className="marketing-brand-mark"><UtensilsCrossed size={19}/></span><span>restrovia</span>
+        <BrandMark size={36}/><span>restro<span>via</span></span>
       </a>
       <nav className={`marketing-nav-links ${mobileOpen ? 'is-open' : ''}`} aria-label="Main navigation">
         <button className={openMenu === 'product' ? 'is-active' : ''} aria-expanded={openMenu === 'product'} onClick={() => toggle('product')}>Product <ChevronDown size={14}/></button>
